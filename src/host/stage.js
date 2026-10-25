@@ -24,8 +24,12 @@ app.ticker.add(({ deltaTime }) => {
   bloom.threshold = 0.95 - look.dread * 0.4
   bloom.bloomScale = 0.3 + look.dread * 0.6
 
+  // zoom in just enough that the shake never exposes the black background at the edges
+  const { width, height } = app.screen
   const shake = look.shake * 24
-  app.stage.position.set(shake ? (Math.random() - 0.5) * 2 * shake : 0, shake ? (Math.random() - 0.5) * 2 * shake : 0)
+  app.stage.pivot.set(width / 2, height / 2)
+  app.stage.scale.set(1 + (shake * 2) / Math.min(width, height))
+  app.stage.position.set(width / 2 + (Math.random() - 0.5) * 2 * shake, height / 2 + (Math.random() - 0.5) * 2 * shake)
 
   glitch.enabled = look.glitch > 0
   if (glitch.enabled) {

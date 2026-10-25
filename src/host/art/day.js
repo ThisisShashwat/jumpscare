@@ -122,15 +122,16 @@ function mouth(x, y, s) {
 
 function mimi(x, y, s, t) {
   const stiff = ramp(0.6)
+  const skin = mix(palette.skin, '#76606a', ramp(0.3)) // keeps her face under the bloom threshold
   const step = mix(Math.sin(t * 6), Math.sign(Math.sin(t * 2.5)) * 0.6, stiff)
   shadow(x, y, s)
   y -= Math.abs(Math.sin(t * 6)) * s * 0.05 * (1 - stiff)
   layer
     .moveTo(x - s * 0.08, y).lineTo(x - s * 0.08 + step * s * 0.12, y + s * 0.25)
     .moveTo(x + s * 0.08, y).lineTo(x + s * 0.08 - step * s * 0.12, y + s * 0.25)
-    .stroke({ width: s * 0.05, color: palette.skin, cap: 'round' })
+    .stroke({ width: s * 0.05, color: skin, cap: 'round' })
   layer.poly([x, y - s * 0.55, x - s * 0.3, y + s * 0.05, x + s * 0.3, y + s * 0.05]).fill(palette.dress)
-  layer.circle(x, y - s * 0.7, s * 0.22).fill(palette.skin)
+  layer.circle(x, y - s * 0.7, s * 0.22).fill(skin)
   layer.poly([x, y - s * 0.95, x - s * 0.18, y - s * 1.05, x - s * 0.18, y - s * 0.85]).fill(palette.bow)
   layer.poly([x, y - s * 0.95, x + s * 0.18, y - s * 1.05, x + s * 0.18, y - s * 0.85]).fill(palette.bow)
   layer.circle(x, y - s * 0.95, s * 0.04).fill(palette.bow)
