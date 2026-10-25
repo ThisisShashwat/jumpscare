@@ -32,7 +32,7 @@ const intro = (tl) => {
 
 // Mimi talks, one caption per line, while dread creeps from one value to the other.
 // The higher the dread, the more likely a line lands with a glitch.
-const walk = (lines, [from, to], each = 5) => (tl) => {
+const walk = (lines, [from, to], each = 4) => (tl) => {
   lines.forEach((line, i) => {
     tl.call(() => {
       say(line)
@@ -53,7 +53,7 @@ const vote = (id, question, options, dread, result = chosen) => (tl) => {
   tl.call(closeVote)
   wait(tl, 1) // the server answer normally lands within this second, otherwise option 0 is used
   tl.call(() => say(result(options, id)))
-  wait(tl, 1.5)
+  wait(tl, 2.5)
   tl.call(hideBars)
 }
 
@@ -137,24 +137,23 @@ const ending = (tl) => {
   tl.call(playEnding)
 }
 
-// The whole show as a flat list. Reorder, add or delete lines to edit it.
+// The whole show as a flat list, about 3 and a half minutes with the hold at its full cap.
+// Reorder, add or delete lines to edit it.
 export const beats = [
   ['lobby', lobby],
   ['intro', intro],
-  ['walk-1', walk(['It is such a lovely day!', 'I made a promise to myself: today is a good day.', 'Thank you for walking with me.', 'I always feel like someone is with me.', 'Oh! That is you. Hi!'], [0, 0.06])],
+  ['walk-1', walk(['It is such a lovely day!', 'Thank you for walking with me.', 'I always feel like someone is with me.', 'Oh! That is you. Hi!'], [0, 0.07])],
   ['vote-path', vote('path', 'Where should Mimi walk?', ['The meadow', 'The forest'], 0.1)],
-  ['walk-2', walk(['The flowers are humming today.', 'Do you hear it? Hum hum hum.', 'My mom says I talk to myself.', 'But I am not alone, am I?', 'Pinky promise you will stay.'], [0.1, 0.16])],
-  ['vote-pick', vote('pick', 'What should she pick up?', ['A flower', 'A stone'], 0.18)],
-  ['walk-3', walk(['I am keeping this one forever.', 'I keep everything. Everything good, anyway.', 'Look, the clouds are following us.', 'They always follow when I am happy.', 'Let us keep walking.'], [0.18, 0.24])],
-  ['vote-friend', vote('friend', 'Who is that over there?', ['Say hi', 'Wave'], 0.27)],
+  ['walk-2', walk(['The flowers are humming today.', 'My mom says I talk to myself.', 'But I am not alone, am I?', 'Pinky promise you will stay.'], [0.1, 0.18])],
+  ['vote-pick', vote('pick', 'What should she pick up?', ['A flower', 'A stone'], 0.2)],
+  ['walk-3', walk(['I am keeping this one forever.', 'Look, the clouds are following us.', 'They always follow when I am happy.'], [0.2, 0.27])],
+  ['vote-friend', vote('friend', 'Who is that over there?', ['Say hi', 'Wave'], 0.3)],
   ['fakeout', fakeout],
-  ['walk-4', walk(['Silly me. Just the wind.', 'The wind is very quiet today.', 'The birds are quiet too.', 'Why are the birds so quiet?', 'Let us not wake anything up.'], [0.3, 0.4])],
-  ['vote-snack', vote('snack', 'What should we snack on?', ['Cupcake', 'Cookie'], 0.45)],
-  ['walk-5', walk(['Yum! You have good taste.', 'Mom says never take sweets from strangers.', 'But you are not a stranger.', 'You are my best friend.', 'Best friends never leave.'], [0.45, 0.52])],
-  ['vote-song', vote('song', 'Pick a song to hum.', ['The happy one', 'The slow one'], 0.58)],
-  ['walk-6', walk(['I love this song. Do you?', 'Funny, I never learned the last part.', 'It just stops. Like it is waiting for something.', 'Is it getting dark already?', 'Something is watching us. Isn\'t it?'], [0.58, 0.66])],
-  ['vote-hat', vote('hat', 'What should Mimi wear?', ['Red ribbon', 'Blue ribbon'], 0.7)],
-  ['walk-7', walk(['Now I look just right.', 'Let us go home.', 'It is almost time.', 'Time for what? You know.', 'Our game.'], [0.7, 0.78])],
+  ['walk-4', walk(['Silly me. Just the wind.', 'The birds are so quiet today.', 'Why are the birds so quiet?', 'Let us not wake anything up.'], [0.32, 0.45])],
+  ['vote-snack', vote('snack', 'What should we snack on?', ['Cupcake', 'Cookie'], 0.5)],
+  ['walk-5', walk(['Yum! You have good taste.', 'Mom says never take sweets from strangers.', 'But you are my best friend.', 'Best friends never leave.'], [0.5, 0.62])],
+  ['vote-song', vote('song', 'Pick a song to hum.', ['The happy one', 'The slow one'], 0.65)],
+  ['walk-6', walk(['I love this song. Do you?', 'I never learned the last part.', 'Is it getting dark already?', 'Something is watching us. Isn\'t it?'], [0.65, 0.78])],
   ['vote-window', vote('window', 'Should Mimi look out the window?', ['Yes', 'No'], 0.8)],
   ['betrayal', betrayal],
   ['vote-hide', vote('hide', 'Where should we hide?', ['The closet', 'Under the bed', 'The shed'], 0.82, () => 'Mimi hides in the closet anyway.')],
