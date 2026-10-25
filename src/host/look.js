@@ -8,6 +8,7 @@ export const look = {
   head: 0, // 0 to 1, something in the closet turns its head
   monster: 0, // scale of the big scare shape, 0 hides it
   flash: 0, // alpha of the white flash
+  figure: 0, // alpha of the tall figure standing far behind Mimi in the day scene
 }
 
 const pastel = { sky: '#bfe8ff', sun: '#fff3b0', far: '#d9ccff', mid: '#c6f1d3', near: '#a8e6b4', dress: '#ffb3d9', bow: '#ff6fb5', skin: '#ffe4d1', ink: '#6b4f6b', slat: '#fff6d6' }
