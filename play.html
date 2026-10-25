@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Pinky Promise</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+    html, body { margin: 0; height: 100%; overscroll-behavior: none; background: #14101c; color: #f3e9ff; font: 22px system-ui, sans-serif; }
+    main { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 16px; text-align: center; }
+    button { font: inherit; padding: 22px; border: 0; border-radius: 16px; background: #ff9ed2; color: #2a1233; }
+    button:disabled { opacity: .5; }
+    button.picked { opacity: 1; outline: 4px solid #fff; }
+    #hold { flex: 1; font-size: 44px; background: #7a5cff; color: #fff; }
+    #hold.down { background: #ffd447; color: #000; }
+    #status { font-size: 14px; opacity: .6; }
+    #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+    #flash.go { animation: flash .4s ease-out; }
+    @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <button id="join">Join (sound on, volume up)</button>
+    <p id="phase" hidden>Waiting for the show to start</p>
+    <section id="vote" hidden>
+      <p id="countdown"></p>
+      <div id="options" style="display: grid; gap: 12px"></div>
+      <p id="counted"></p>
+    </section>
+    <button id="hold" hidden>HOLD</button>
+    <section id="end" hidden></section>
+    <p id="status" hidden></p>
+  </main>
+  <div id="flash"></div>
+  <script type="module" src="/src/play/main.js"></script>
+</body>
+</html>
