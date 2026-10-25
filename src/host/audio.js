@@ -92,7 +92,9 @@ function stopLayers(fade) {
   whispers.stop()
   bed.volume.rampTo(-80, fade)
   drone.volume.rampTo(-80, fade)
+  riseVol.volume.rampTo(-80, fade) // a skipped betrayal beat must not leave the riser running
   layers.forEach((layer) => layer.stop(end))
+  rise.forEach((source) => source.stop(end))
 }
 
 function thump() {
@@ -111,6 +113,7 @@ export function startMusic() {
 
 export function stopMusic() {
   stopLayers(0.5)
+  speechSynthesis.cancel() // a whisper still talking would break the silence
 }
 
 export function quietDrone() {
@@ -141,10 +144,14 @@ export function heartbeat(on) {
   thump()
 }
 
+// Chrome fills the voice list asynchronously: the first getVoices() call returns [], so ask early and cache
+let voices = speechSynthesis.getVoices()
+speechSynthesis.addEventListener('voiceschanged', () => (voices = speechSynthesis.getVoices()))
+
 export function whisper(text) {
   try {
     const say = new SpeechSynthesisUtterance(text)
-    say.voice = speechSynthesis.getVoices().find((v) => /\b(david|mark|george|ryan|guy|daniel|fred|alex|bad news|male)\b/i.test(v.name)) ?? null
+    say.voice = voices.find((v) => /\b(david|mark|george|ryan|guy|daniel|fred|alex|bad news|male)\b/i.test(v.name)) ?? null
     say.pitch = 0
     say.rate = 0.5
     say.volume = 1

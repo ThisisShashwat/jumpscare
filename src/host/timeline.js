@@ -10,11 +10,20 @@ for (const [name, beat] of beats) {
   beat(tl)
 }
 
-export const start = () => tl.play()
+let started = false
+
+// play() on a finished timeline would replay the whole show, so only ever start once
+export function start() {
+  if (started) return
+  started = true
+  tl.play()
+}
 
 // fast forward to the next beat, still firing every callback on the way so no state is skipped
 export function skip() {
   const next = tl.nextLabel()
-  if (next) tl.seek(next, false)
+  if (!next) return
+  started = true
+  tl.seek(next, false)
   tl.play()
 }

@@ -81,7 +81,7 @@ function voteCounted({ option }) {
 function voteResult({ winner }) {
   clearInterval(countdownTimer)
   show('vote', false)
-  $('phase').textContent = `The room chose: ${voteOptions[winner]}`
+  if (voteOptions[winner]) $('phase').textContent = `The room chose: ${voteOptions[winner]}` // a phone that joined after the vote never saw the options
 }
 
 function release() {
@@ -91,6 +91,7 @@ function release() {
 }
 
 function stopHold() {
+  heartbeat(false) // never keep buzzing if the host's heartbeat-off cue gets lost
   $('hold').classList.remove('down') // a button hidden mid-press would come back stuck yellow
   show('hold', false)
 }
