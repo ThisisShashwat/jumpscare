@@ -44,6 +44,15 @@ const walk = (lines, [from, to], each = 4) => (tl) => {
 
 const chosen = (options, id) => `The room chose: ${options[winnerOf(id)]}`
 
+// Mimi does the winning option for a moment. Votes without an entry here just show the caption.
+const ACT_FOR = { pick: ['flower', 'stone'], friend: ['hi', 'wave'], snack: ['cupcake', 'cookie'], song: ['hum', 'hum'] }
+const act = (id) => {
+  const name = ACT_FOR[id]?.[winnerOf(id)]
+  if (!name) return
+  look.act = name
+  gsap.fromTo(look, { actT: 0 }, { actT: 1, duration: 2.4, ease: 'none', onComplete: () => (look.act = '') })
+}
+
 const vote = (id, question, options, dread, result = chosen) => (tl) => {
   tl.call(() => {
     say(question)
@@ -52,7 +61,10 @@ const vote = (id, question, options, dread, result = chosen) => (tl) => {
   tl.to(look, { dread, duration: VOTE_SECONDS, ease: 'none' })
   tl.call(closeVote)
   wait(tl, 1) // the server answer normally lands within this second, otherwise option 0 is used
-  tl.call(() => say(result(options, id)))
+  tl.call(() => {
+    say(result(options, id))
+    act(id)
+  })
   wait(tl, 2.5)
   tl.call(hideBars)
 }

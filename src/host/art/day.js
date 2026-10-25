@@ -140,6 +140,70 @@ function mimi(x, y, s, t) {
   mouth(x, y - s * 0.62, s)
 }
 
+// a small gesture right after the room votes: look.act names it, look.actT runs 0 to 1, k is its up and down envelope
+const flower = (x, y, r) => {
+  for (let p = 0; p < 5; p++) layer.circle(x + Math.cos(p * 1.257) * r, y + Math.sin(p * 1.257) * r, r * 0.8)
+  layer.fill('#ff8fc7')
+  layer.circle(x, y, r * 0.6).fill('#ffd24a')
+}
+const stone = (x, y, r) => layer.ellipse(x, y, r * 1.3, r).fill('#8a8794')
+const cupcake = (x, y, r) => {
+  layer.rect(x - r, y, r * 2, r * 1.1).fill('#c98b5a')
+  layer.circle(x, y, r * 1.1).fill('#ff9ad5')
+}
+const cookie = (x, y, r) => {
+  layer.circle(x, y, r * 1.2).fill('#d9a066')
+  layer.circle(x - r * 0.4, y - r * 0.2, r * 0.18).circle(x + r * 0.3, y + r * 0.3, r * 0.18).fill('#4a2c1a')
+}
+
+function limb({ x, y, s, skin }, hx, hy) {
+  layer.moveTo(x + s * 0.16, y - s * 0.4).lineTo(hx, hy).stroke({ width: s * 0.05, color: skin, cap: 'round' })
+  layer.circle(hx, hy, s * 0.045).fill(skin)
+  return [hx, hy]
+}
+
+const wave = (c, amp) => limb(c, c.x + c.s * 0.42 + Math.sin(c.t * 14) * c.s * amp * c.k, c.y - c.s * (0.5 + 0.45 * c.k))
+
+function bubble({ x, y, s, k }) {
+  const bx = x + s * 0.62, by = y - s * 1.4
+  layer.ellipse(bx, by, s * 0.2, s * 0.15).fill({ color: '#f4eef8', alpha: k })
+  layer.rect(bx - s * 0.02, by - s * 0.08, s * 0.04, s * 0.09).circle(bx, by + s * 0.07, s * 0.025).fill({ color: palette.ink, alpha: k })
+}
+
+function lift(c, item) {
+  const [hx, hy] = limb(c, c.x + c.s * 0.34, c.y - c.s * (0.45 + 0.5 * c.k))
+  item(hx, hy - c.s * 0.1, c.s * 0.07 * (0.5 + 0.5 * c.k))
+}
+
+function eat(c, item) {
+  const [hx, hy] = limb(c, c.x + c.s * (0.1 + 0.22 * (1 - c.k)), c.y - c.s * (0.58 + 0.2 * (1 - c.k)))
+  item(hx, hy, c.s * 0.06)
+}
+
+function notes({ x, y, s, t, k }) {
+  for (let i = 0; i < 3; i++) {
+    const nx = x + s * (0.3 + i * 0.16) + Math.sin(t * 3 + i) * s * 0.05
+    const ny = y - s * (1.1 + look.actT * 0.7 + i * 0.12)
+    layer.ellipse(nx, ny, s * 0.04, s * 0.03).fill({ color: palette.ink, alpha: k })
+    layer.moveTo(nx + s * 0.035, ny).lineTo(nx + s * 0.035, ny - s * 0.14).lineTo(nx + s * 0.09, ny - s * 0.1).stroke({ width: s * 0.015, color: palette.ink, alpha: k })
+  }
+}
+
+const ACTS = {
+  hi: (c) => { wave(c, 0.06); bubble(c) },
+  wave: (c) => wave(c, 0.12),
+  flower: (c) => lift(c, flower),
+  stone: (c) => lift(c, stone),
+  cupcake: (c) => eat(c, cupcake),
+  cookie: (c) => eat(c, cookie),
+  hum: notes,
+}
+
+function act(x, y, s, t) {
+  if (!ACTS[look.act]) return
+  ACTS[look.act]({ x, y, s, t, k: Math.sin(look.actT * Math.PI), skin: mix(palette.skin, '#76606a', ramp(0.3)) })
+}
+
 // pretty butterflies around Mimi turn into dark, twitchy moths
 function butterflies(x, y, s, t) {
   const moth = ramp(0.2, 0.7)
@@ -186,6 +250,7 @@ export function draw(W, H, t) {
   flowers(W, H, t)
   figure(W, H)
   mimi(W * 0.3, H * 0.8, H * 0.22, t)
+  act(W * 0.3, H * 0.8, H * 0.22, t)
   butterflies(W * 0.3, H * 0.8, H * 0.22, t)
   crows(W, H, t)
   flicker(W, H, t)

@@ -9,6 +9,8 @@ export const look = {
   monster: 0, // scale of the big scare shape, 0 hides it
   flash: 0, // alpha of the white flash
   figure: 0, // alpha of the tall figure standing far behind Mimi in the day scene
+  act: '', // name of the little gesture Mimi is doing after a vote ('' for none)
+  actT: 0, // 0 to 1, progress of that gesture
   shake: 0, // 0 to 1, screen shake amplitude
   glitch: 0, // 0 to 1, glitch filter amount
   turn: 0, // 0 to 1, Mimi turning her head from the window to face us (window scene)
