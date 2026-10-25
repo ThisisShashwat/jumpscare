@@ -104,6 +104,8 @@ function onPhone(socket) {
   phones.get(cid)?.disconnect(true) // same clientId in a second tab or after a refresh never counts twice
   phones.set(cid, socket)
   socket.join('phones')
+  socket.data.hits = 0 // phones are rate limited, the authenticated host is not
+  socket.use((_, next) => ++socket.data.hits <= MAX_EVENTS_PER_TICK && next())
   socket.on('vote', (msg) => {
     const v = state.vote
     if (!v || msg?.id !== v.id || !int(msg?.option, 0, v.options.length - 1)) return
@@ -141,8 +143,6 @@ io.use((socket, next) => {
 })
 
 io.on('connection', (socket) => {
-  socket.data.hits = 0
-  socket.use((_, next) => ++socket.data.hits <= MAX_EVENTS_PER_TICK && next())
   if (socket.data.role === 'host') onHost(socket)
   else onPhone(socket)
 })
