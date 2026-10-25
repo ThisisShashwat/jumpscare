@@ -17,6 +17,16 @@
     #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
     #flash.go { animation: flash .4s ease-out; }
     @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+    #scare { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
+    #scare.go { animation: scare 1.6s ease-in forwards; }
+    #scare.go .face { animation: shake .07s linear infinite, zoom 1.6s ease-out forwards; }
+    .face { position: relative; width: 130vmin; height: 150vmin; }
+    .eye { position: absolute; top: 12%; width: 48%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #000 0 4%, #fff 4.5%); }
+    .eye.l { left: 0; } .eye.r { right: 0; }
+    .mouth { position: absolute; left: -5%; bottom: 5%; width: 110%; height: 42%; background: repeating-linear-gradient(90deg, #fff 0 7%, #000 7% 8%); clip-path: polygon(0 10%, 6% 40%, 12% 15%, 18% 55%, 25% 25%, 32% 70%, 40% 35%, 50% 85%, 60% 35%, 68% 70%, 75% 25%, 82% 55%, 88% 15%, 94% 40%, 100% 10%, 90% 70%, 75% 92%, 50% 100%, 25% 92%, 10% 70%); }
+    @keyframes scare { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes zoom { from { scale: .6; } to { scale: 1.15; } }
+    @keyframes shake { 0% { transform: translate(-3vmin, 2vmin) rotate(-2deg); } 33% { transform: translate(3vmin, -2vmin) rotate(2deg); } 66% { transform: translate(-2vmin, -3vmin) rotate(-1deg); } 100% { transform: translate(2vmin, 3vmin) rotate(1deg); } }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -34,6 +44,7 @@
     <p id="status" hidden></p>
   </main>
   <div id="flash"></div>
+  <div id="scare"><div class="face"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div></div>
   <script type="module" src="/src/play/main.js"></script>
 </body>
 </html>

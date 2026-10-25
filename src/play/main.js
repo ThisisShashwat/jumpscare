@@ -5,6 +5,7 @@ import { WebHaptics } from 'web-haptics'
 const $ = (id) => document.getElementById(id)
 const show = (id, on) => ($(id).hidden = !on)
 const haptics = new WebHaptics()
+const buzz = (pattern) => (navigator.vibrate ? navigator.vibrate(pattern) : haptics.trigger(pattern)) // Android: direct API, iOS has none so the library covers it
 
 const newId = [...crypto.getRandomValues(new Uint32Array(4))].join('-')
 const clientId = (() => { try { return (localStorage.cid ??= newId) } catch { return newId } })() // blocked storage: still plays, a refresh just gets a new id
@@ -14,6 +15,7 @@ let joined = false
 let voteId = null
 let voteOptions = []
 let countdownTimer = null
+let heartbeatTimer = null
 
 async function keepAwake() {
   try { await navigator.wakeLock?.request('screen') } catch {} // unsupported or denied: the phone may sleep
@@ -25,6 +27,7 @@ function join() {
   joined = true
   if (navigator.audioSession) navigator.audioSession.type = 'playback' // iOS: sound plays with the silent switch on
   unlockAudio()
+  buzz(150) // instant proof that vibration works on this phone, inside the tap so it counts as user activation
   keepAwake()
   socket.connect()
   show('join', false)
@@ -99,22 +102,35 @@ function press(e) {
 }
 
 function showEnd({ lines }) {
+  heartbeat(false)
   show('vote', false)
   stopHold()
   $('end').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })))
   show('end', true)
 }
 
+function heartbeat(on) {
+  clearInterval(heartbeatTimer)
+  if (!on) return
+  const thump = () => buzz([70, 90, 70])
+  thump()
+  heartbeatTimer = setInterval(thump, 800)
+}
+
 function scare() {
-  flash()
-  haptics.trigger([200, 60, 400])
+  $('scare').classList.remove('go')
+  void $('scare').offsetWidth
+  $('scare').classList.add('go')
+  buzz([400, 60, 400, 60, 900])
+  zzfx(2, 0.1, 900, 0, 0.3, 0.9, 2, 2, 2, 0, 300, 0.1, 0.05, 0.3, 30, 0, 0, 1, 0.1, 0.2)
   zzfx(2, 0, 60, 0.01, 0.4, 0.8, 4, 3, -3, 0, 0, 0, 0, 2, 0, 0.4, 0.1, 0.9, 0.2)
   zzfx(2, 0, 66, 0.01, 0.4, 0.8, 2, 3, -3, 0, 0, 0, 0, 2, 0, 0.4, 0.1, 0.9, 0.2)
 }
 
 const cues = {
   phase: (text) => ($('phase').textContent = text),
-  vibrate: (pattern) => haptics.trigger(pattern),
+  vibrate: (pattern) => buzz([].concat(pattern).map((ms, i) => (i % 2 ? ms : ms * 2 + 150))), // lengthen the pulses, short ones are not felt on phones
+  heartbeat,
   flash,
   scare,
   end: showEnd,
@@ -126,8 +142,10 @@ for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('hold').add
 $('hold').oncontextmenu = (e) => e.preventDefault()
 window.addEventListener('blur', release)
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) release()
-  else if (joined) {
+  if (document.hidden) {
+    release()
+    heartbeat(false)
+  } else if (joined) {
     keepAwake()
     unlockAudio() // iOS interrupts the audio context in the background
   }
