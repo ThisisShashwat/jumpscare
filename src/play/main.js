@@ -6,8 +6,9 @@ const $ = (id) => document.getElementById(id)
 const show = (id, on) => ($(id).hidden = !on)
 const haptics = new WebHaptics()
 
-localStorage.cid ??= [...crypto.getRandomValues(new Uint32Array(4))].join('-')
-const socket = io({ autoConnect: false, auth: { role: 'phone', clientId: localStorage.cid } })
+const newId = [...crypto.getRandomValues(new Uint32Array(4))].join('-')
+const clientId = (() => { try { return (localStorage.cid ??= newId) } catch { return newId } })() // blocked storage: still plays, a refresh just gets a new id
+const socket = io({ autoConnect: false, auth: { role: 'phone', clientId } })
 
 let joined = false
 let voteId = null
@@ -18,9 +19,12 @@ async function keepAwake() {
   try { await navigator.wakeLock?.request('screen') } catch {} // unsupported or denied: the phone may sleep
 }
 
-async function join() {
+const unlockAudio = () => ZZFX.audioContext.resume().catch(() => {}) // must be called inside the tap, a failed resume must not block joining
+
+function join() {
   joined = true
-  await ZZFX.audioContext.resume()
+  if (navigator.audioSession) navigator.audioSession.type = 'playback' // iOS: sound plays with the silent switch on
+  unlockAudio()
   keepAwake()
   socket.connect()
   show('join', false)
@@ -78,8 +82,14 @@ function voteResult({ winner }) {
 }
 
 function release() {
+  if (!$('hold').classList.contains('down')) return
   $('hold').classList.remove('down')
   socket.emit('hold', { down: false })
+}
+
+function stopHold() {
+  $('hold').classList.remove('down') // a button hidden mid-press would come back stuck yellow
+  show('hold', false)
 }
 
 function press(e) {
@@ -90,7 +100,7 @@ function press(e) {
 
 function showEnd({ lines }) {
   show('vote', false)
-  show('hold', false)
+  stopHold()
   $('end').replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })))
   show('end', true)
 }
@@ -114,17 +124,24 @@ $('join').onclick = join
 $('hold').onpointerdown = press
 for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('hold').addEventListener(type, release)
 $('hold').oncontextmenu = (e) => e.preventDefault()
+window.addEventListener('blur', release)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
-  else if (joined) keepAwake()
+  else if (joined) {
+    keepAwake()
+    unlockAudio() // iOS interrupts the audio context in the background
+  }
 })
 
-socket.on('connect', () => setStatus('connected'))
+socket.on('connect', () => {
+  setStatus('connected')
+  if ($('hold').classList.contains('down')) socket.emit('hold', { down: true }) // the server forgot us on disconnect
+})
 socket.on('disconnect', () => setStatus('reconnecting'))
 socket.on('connect_error', () => setStatus('reconnecting'))
 socket.on('vote:open', openVote)
 socket.on('vote:ack', voteCounted)
 socket.on('vote:result', voteResult)
 socket.on('hold:start', () => show('hold', true))
-socket.on('hold:stop', () => show('hold', false))
+socket.on('hold:stop', stopHold)
 socket.on('cue', ({ name, payload }) => cues[name]?.(payload))
