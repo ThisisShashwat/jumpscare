@@ -12,7 +12,10 @@ function endLines() {
   const s = holdSummary() ?? { phones: 0, releasedCount: 0, minFraction: 0 }
   const letGo = percent(s.releasedCount, s.phones)
   const verdict = roomFlinched() ? `${letGo}% of you let go. She noticed.` : `${100 - letGo}% of you never let go. She let you stay.`
-  const votes = Object.values(results).map((r) => `${r.question} ${r.options[r.winner]} (${r.tally[r.winner]} votes)`)
+  const votes = ['window', 'hide'].filter((id) => results[id]).map((id) => {
+    const r = results[id]
+    return `${r.question} ${r.options[r.winner]} (${r.tally[r.winner]} votes). It did not matter.`
+  })
   return [verdict, `At the worst moment ${percent(s.minFraction, 1)}% were still holding.`, ...votes]
 }
 
