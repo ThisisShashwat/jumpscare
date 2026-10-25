@@ -1,6 +1,9 @@
 import gsap from 'gsap'
 import { beats } from './beats.js'
 
+// follow the wall clock even if the browser throttles frames (hidden tab, slow machine): the show never stalls
+gsap.ticker.lagSmoothing(0)
+
 const tl = gsap.timeline({ paused: true })
 for (const [name, beat] of beats) {
   tl.addLabel(name)
