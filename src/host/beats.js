@@ -1,9 +1,10 @@
+import gsap from 'gsap'
 import { look } from './look.js'
 import { cue } from './net.js'
 import { caption } from './hud.js'
 import { HOLD_CAP_SECONDS, VOTE_SECONDS } from './config.js'
 import { hideLobby } from './lobby.js'
-import { startMusic, stopMusic } from './audio.js'
+import { heartbeat, startMusic, stopMusic, swell, whisper } from './audio.js'
 import { closeVote, hideBars, openVote, winnerOf } from './votes.js'
 import { startHold, stopHold } from './hold.js'
 import { playEnding } from './endings.js'
@@ -13,6 +14,7 @@ const say = (text) => {
   cue('phase', text)
 }
 const wait = (tl, seconds) => tl.to({}, { duration: seconds })
+const glitchPulse = (amount) => gsap.fromTo(look, { glitch: amount }, { glitch: 0, duration: 0.5 })
 
 const lobby = (tl) => {
   tl.call(hideLobby)
@@ -25,13 +27,17 @@ const intro = (tl) => {
     startMusic()
     say('Hi! I am Mimi. Will you be my friend?')
   })
-  wait(tl, 7)
+  wait(tl, 5)
 }
 
 // Mimi talks, one caption per line, while dread creeps from one value to the other.
-const walk = (lines, [from, to], each = 7) => (tl) => {
+// The higher the dread, the more likely a line lands with a glitch.
+const walk = (lines, [from, to], each = 5) => (tl) => {
   lines.forEach((line, i) => {
-    tl.call(say, [line])
+    tl.call(() => {
+      say(line)
+      if (Math.random() < look.dread) glitchPulse(look.dread)
+    })
     tl.to(look, { dread: from + ((to - from) * (i + 1)) / lines.length, duration: each, ease: 'none' })
   })
 }
@@ -47,55 +53,81 @@ const vote = (id, question, options, dread, result = chosen) => (tl) => {
   tl.call(closeVote)
   wait(tl, 1) // the server answer normally lands within this second, otherwise option 0 is used
   tl.call(() => say(result(options, id)))
-  wait(tl, 2.5)
+  wait(tl, 1.5)
   tl.call(hideBars)
 }
 
 // A tall figure shows up far behind Mimi, then is gone. Nothing happens. The room exhales.
 const fakeout = (tl) => {
-  tl.call(say, ['Wait... did you see that?'])
-  tl.to(look, { figure: 0.9, duration: 1.5 })
-  wait(tl, 2.5)
-  tl.to(look, { figure: 0, duration: 0.6 })
+  tl.call(() => {
+    say('Wait... did you see that?')
+    glitchPulse(0.5)
+  })
+  tl.to(look, { figure: 0.9, duration: 1 })
+  wait(tl, 2)
+  tl.to(look, { figure: 0, duration: 0.4 })
   tl.call(say, ['Hehe. Just the wind.'])
-  wait(tl, 4)
+  wait(tl, 3)
 }
 
+// Cut to the window: Mimi turns her face toward the room while the figure outside walks up to the glass.
 // From here votes are still collected and phones still say "vote counted", but nothing listens.
 const betrayal = (tl) => {
-  tl.call(() => say(winnerOf('window') === 1 ? 'No? ...She looks anyway.' : 'Mimi looks outside.'))
-  tl.to(look, { figure: 1, duration: 2.5 })
-  wait(tl, 5)
+  tl.call(() => {
+    say(winnerOf('window') === 1 ? 'No? ...She looks anyway.' : 'Mimi looks outside.')
+    Object.assign(look, { mode: 'window', turn: 0, approach: 0, figure: 1 })
+    swell(10)
+  })
+  tl.to(look, { turn: 1, duration: 3, ease: 'sine.inOut' })
+  tl.to(look, { approach: 1, shake: 0.5, duration: 6, ease: 'power2.in' })
+  tl.call(() => {
+    Object.assign(look, { mode: 'dark', figure: 0, shake: 0, turn: 0, approach: 0 })
+    say('')
+  })
+  wait(tl, 1.2)
 }
 
 const hide = (tl) => {
-  tl.call(() => {
-    look.figure = 0
-    say('Hide with me!')
-  })
-  wait(tl, 3)
+  tl.call(() => say('Hide with me!'))
+  wait(tl, 2)
   tl.call(() => {
     look.mode = 'closet'
     look.seek = 0
     say('Shh. Stay very still.')
   })
-  tl.to(look, { dread: 0.85, duration: 4, ease: 'none' })
+  tl.to(look, { dread: 0.85, duration: 3, ease: 'none' })
 }
+
+// The seeker whispers on its own clock so an early door cannot replay them all at once.
+const whispers = ['Ready or not', 'Here I come', 'I can see you']
+let whisperCalls = []
+const startWhispers = () => (whisperCalls = whispers.map((text, i) => gsap.delayedCall(3 + i * 7, whisper, [text])))
+const stopWhispers = () => whisperCalls.forEach((call) => call.kill())
 
 // The seeker's shadow crosses the slats for at most HOLD_CAP_SECONDS. If the room dips below
 // DOOR_THRESHOLD the watcher in hold.js jumps the timeline to hold-end early.
 const hold = (tl) => {
-  tl.call(() => say('Hold the button. Do not let go.'))
+  tl.call(() => {
+    say('Hold the button. Do not let go.')
+    heartbeat(true)
+    cue('heartbeat', true)
+  })
   tl.call(startHold, [() => tl.seek('hold-end', false)])
-  tl.to(look, { seek: 1, duration: HOLD_CAP_SECONDS, ease: 'none' })
+  tl.call(startWhispers)
+  tl.to(look, { seek: 1, shake: 0.15, duration: HOLD_CAP_SECONDS, ease: 'none' })
   tl.addLabel('hold-end')
-  tl.call(stopHold)
+  tl.call(() => {
+    stopHold()
+    stopWhispers()
+  })
 }
 
 const silence = (tl) => {
   tl.call(() => {
-    look.mode = 'dark'
+    Object.assign(look, { mode: 'dark', shake: 0 })
     stopMusic()
+    heartbeat(false)
+    cue('heartbeat', false)
     say('')
   })
   wait(tl, 3)
@@ -116,11 +148,11 @@ export const beats = [
   ['walk-3', walk(['I am keeping this one forever.', 'I keep everything. Everything good, anyway.', 'Look, the clouds are following us.', 'They always follow when I am happy.', 'Let us keep walking.'], [0.18, 0.24])],
   ['vote-friend', vote('friend', 'Who is that over there?', ['Say hi', 'Wave'], 0.27)],
   ['fakeout', fakeout],
-  ['walk-4', walk(['Silly me. Just the wind.', 'The wind is very quiet today.', 'The birds are quiet too.', 'Maybe they are napping.', 'Let us not wake anything up.'], [0.3, 0.4])],
+  ['walk-4', walk(['Silly me. Just the wind.', 'The wind is very quiet today.', 'The birds are quiet too.', 'Why are the birds so quiet?', 'Let us not wake anything up.'], [0.3, 0.4])],
   ['vote-snack', vote('snack', 'What should we snack on?', ['Cupcake', 'Cookie'], 0.45)],
   ['walk-5', walk(['Yum! You have good taste.', 'Mom says never take sweets from strangers.', 'But you are not a stranger.', 'You are my best friend.', 'Best friends never leave.'], [0.45, 0.52])],
   ['vote-song', vote('song', 'Pick a song to hum.', ['The happy one', 'The slow one'], 0.58)],
-  ['walk-6', walk(['I love this song. Do you?', 'Funny, I never learned the last part.', 'It just stops. Like it is waiting for something.', 'Is it getting dark already?', 'The days are shorter now.'], [0.58, 0.66])],
+  ['walk-6', walk(['I love this song. Do you?', 'Funny, I never learned the last part.', 'It just stops. Like it is waiting for something.', 'Is it getting dark already?', 'Something is watching us. Isn\'t it?'], [0.58, 0.66])],
   ['vote-hat', vote('hat', 'What should Mimi wear?', ['Red ribbon', 'Blue ribbon'], 0.7)],
   ['walk-7', walk(['Now I look just right.', 'Let us go home.', 'It is almost time.', 'Time for what? You know.', 'Our game.'], [0.7, 0.78])],
   ['vote-window', vote('window', 'Should Mimi look out the window?', ['Yes', 'No'], 0.8)],

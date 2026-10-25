@@ -35,6 +35,7 @@ export function fireScare() {
     .timeline()
     .set(look, { mode: 'dark' })
     .fromTo(look, { flash: 1 }, { flash: 0, duration: 0.6 }, 0)
+    .fromTo(look, { shake: 1, glitch: 1 }, { shake: 0, glitch: 0, duration: 3 }, 0)
     .fromTo(look, { monster: 0.2 }, { monster: 1.3, duration: 0.15, ease: 'power4.out' }, 0)
     .to(look, { monster: 1.5, duration: 2.5, ease: 'none' })
     .to(look, { monster: 0, duration: 0.2 })
