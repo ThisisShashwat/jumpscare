@@ -1,5 +1,8 @@
 # Pinky Promise (`jumpscare`)
 
+
+![Pinky Promise host lobby](screenshot.png)
+
 An interactive crowd-participation horror show for a big screen and mobile phone controllers.
 
 Audience members scan the lobby QR code to join on their phones, vote on story choices in real time, and hold a button to stay hidden when the seeker approaches. If enough of the room lets go before the timer runs out, everyone gets hit with a synced audiovisual scare and phone vibration.
