@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 const port = process.env.PORT || 3000
 
 export default defineConfig({
+  base: './',
   server: {
     host: true,
     allowedHosts: true,

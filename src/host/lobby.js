@@ -2,7 +2,7 @@ import QRCode from 'qrcode'
 import { socket } from './net.js'
 import { setCount, show } from './hud.js'
 
-const url = `${location.origin}/play.html`
+const url = new URL('play.html', location.href).href
 
 socket.on('phones', setCount)
 
